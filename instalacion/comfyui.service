@@ -1,0 +1,13 @@
+# /etc/systemd/system/comfyui.service  (cambia TU_USUARIO)
+[Unit]
+Description=ComfyUI
+After=network-online.target
+
+[Service]
+User=TU_USUARIO
+WorkingDirectory=/home/TU_USUARIO/video-ia/ComfyUI
+ExecStart=/home/TU_USUARIO/video-ia/ComfyUI/venv/bin/python main.py --listen 127.0.0.1 --port 8188
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

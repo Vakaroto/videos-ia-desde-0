@@ -1,0 +1,332 @@
+{
+  "1": {
+    "class_type": "UnetLoaderGGUF",
+    "inputs": {
+      "unet_name": "Wan2.2-S2V-14B-Q4_K_S.gguf"
+    }
+  },
+  "2": {
+    "class_type": "ModelSamplingSD3",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "shift": 5.0
+    }
+  },
+  "3": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "type": "wan"
+    }
+  },
+  "4": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "wan_2.1_vae.safetensors"
+    }
+  },
+  "5": {
+    "class_type": "AudioEncoderLoader",
+    "inputs": {
+      "audio_encoder_name": "wav2vec2_large_english_fp16.safetensors"
+    }
+  },
+  "6": {
+    "class_type": "LoadAudio",
+    "inputs": {
+      "audio": "voz.wav"
+    }
+  },
+  "7": {
+    "class_type": "AudioEncoderEncode",
+    "inputs": {
+      "audio_encoder": [
+        "5",
+        0
+      ],
+      "audio": [
+        "6",
+        0
+      ]
+    }
+  },
+  "8": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "inicio.png"
+    }
+  },
+  "9": {
+    "class_type": "ImageScale",
+    "inputs": {
+      "image": [
+        "8",
+        0
+      ],
+      "upscale_method": "lanczos",
+      "width": 832,
+      "height": 480,
+      "crop": "center"
+    }
+  },
+  "10": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "the woman talks calmly to the camera, natural lip movement while speaking, stable face, static camera",
+      "clip": [
+        "3",
+        0
+      ]
+    }
+  },
+  "11": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "blurry, distorted face, morphing, melting, extra fingers, deformed hands, flickering, jitter, text, watermark, subtitles, camera shake, scene change, cut, fast motion, exaggerated expression",
+      "clip": [
+        "3",
+        0
+      ]
+    }
+  },
+  "c0": {
+    "class_type": "WanSoundImageToVideo",
+    "inputs": {
+      "positive": [
+        "10",
+        0
+      ],
+      "negative": [
+        "11",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ],
+      "width": 832,
+      "height": 480,
+      "length": 57,
+      "batch_size": 1,
+      "audio_encoder_output": [
+        "7",
+        0
+      ],
+      "ref_image": [
+        "9",
+        0
+      ]
+    }
+  },
+  "k0": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "2",
+        0
+      ],
+      "seed": 96,
+      "steps": 8,
+      "cfg": 4.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "positive": [
+        "c0",
+        0
+      ],
+      "negative": [
+        "c0",
+        1
+      ],
+      "latent_image": [
+        "c0",
+        2
+      ],
+      "denoise": 1.0
+    }
+  },
+  "c1": {
+    "class_type": "WanSoundImageToVideoExtend",
+    "inputs": {
+      "positive": [
+        "10",
+        0
+      ],
+      "negative": [
+        "11",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ],
+      "length": 57,
+      "video_latent": [
+        "k0",
+        0
+      ],
+      "audio_encoder_output": [
+        "7",
+        0
+      ],
+      "ref_image": [
+        "9",
+        0
+      ]
+    }
+  },
+  "k1": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "2",
+        0
+      ],
+      "seed": 97,
+      "steps": 8,
+      "cfg": 4.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "positive": [
+        "c1",
+        0
+      ],
+      "negative": [
+        "c1",
+        1
+      ],
+      "latent_image": [
+        "c1",
+        2
+      ],
+      "denoise": 1.0
+    }
+  },
+  "j1": {
+    "class_type": "LatentConcat",
+    "inputs": {
+      "samples1": [
+        "k0",
+        0
+      ],
+      "samples2": [
+        "k1",
+        0
+      ],
+      "dim": "t"
+    }
+  },
+  "c2": {
+    "class_type": "WanSoundImageToVideoExtend",
+    "inputs": {
+      "positive": [
+        "10",
+        0
+      ],
+      "negative": [
+        "11",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ],
+      "length": 57,
+      "video_latent": [
+        "j1",
+        0
+      ],
+      "audio_encoder_output": [
+        "7",
+        0
+      ],
+      "ref_image": [
+        "9",
+        0
+      ]
+    }
+  },
+  "k2": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "2",
+        0
+      ],
+      "seed": 98,
+      "steps": 8,
+      "cfg": 4.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "positive": [
+        "c2",
+        0
+      ],
+      "negative": [
+        "c2",
+        1
+      ],
+      "latent_image": [
+        "c2",
+        2
+      ],
+      "denoise": 1.0
+    }
+  },
+  "j2": {
+    "class_type": "LatentConcat",
+    "inputs": {
+      "samples1": [
+        "j1",
+        0
+      ],
+      "samples2": [
+        "k2",
+        0
+      ],
+      "dim": "t"
+    }
+  },
+  "14": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "j2",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ]
+    }
+  },
+  "15": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "images": [
+        "14",
+        0
+      ],
+      "fps": 16.0,
+      "audio": [
+        "6",
+        0
+      ]
+    }
+  },
+  "16": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": [
+        "15",
+        0
+      ],
+      "filename_prefix": "curso/s2v",
+      "format": "auto",
+      "codec": "auto"
+    }
+  }
+}
